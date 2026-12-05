@@ -1,0 +1,8 @@
+# Godot
+.godot/
+*.import.tmp
+export_presets.cfg
+/android/
+# OS
+.DS_Store
+Thumbs.db
