@@ -275,7 +275,7 @@ func _build_dynamic() -> void:
 		Assets.team_flag(token, col)
 		n.add_child(token)
 		var fig := Assets.spawn_sized("units/" + model, 1.1 if model != "tank" else 0.6)
-		fig.position = Vector3(0.0, 0.0, 0.25) if on_city else Vector3.ZERO
+		fig.position = Vector3(-0.1, 0.0, 0.55) if on_city else Vector3.ZERO
 		fig.rotation.y = PI if a.owner == 0 else 0.0
 		Assets.tint(fig, col, 0.22)
 		n.add_child(fig)

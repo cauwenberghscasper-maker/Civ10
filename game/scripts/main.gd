@@ -20,6 +20,7 @@ var _snap_acc := 0.0
 var _hello_acc := 0.0
 var _got_state := false
 var _sel_army := -1
+var test_peer: Node = null  # alleen voor de netwerktest: berichten gaan direct naar de andere Main
 
 
 func _ready() -> void:
@@ -27,11 +28,13 @@ func _ready() -> void:
 	ui_layer = CanvasLayer.new()
 	ui_layer.layer = 5
 	add_child(ui_layer)
-	Net.message.connect(_on_net)
+	if test_peer == null:
+		Net.message.connect(_on_net)
 	Net.status_changed.connect(func(t): if status_label: status_label.text = t)
 	Net.joined_channel.connect(_on_joined)
 	get_viewport().size_changed.connect(_on_resize)
-	show_menu()
+	if test_peer == null:
+		show_menu()
 	_auto()
 
 
@@ -41,11 +44,12 @@ func _auto() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=")
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
-	if not args.has("auto"):
+	if not args.has("auto") and not args.has("shot"):
 		return
 	await get_tree().process_frame
-	start_solo()
-	if args.auto == "battle":
+	if args.get("auto", "") != "":
+		start_solo()
+	if args.get("auto", "") == "battle":
 		# zet twee legers naast elkaar en val aan
 		var a0 := {}
 		for a in g.s.armies:
@@ -66,14 +70,14 @@ func _auto() -> void:
 			battle.apply_command(0, {"k": "ready"})
 			battle.ready_flags = [true, true]
 			await get_tree().create_timer(float(args.get("wait", "8"))).timeout
-	elif args.auto == "city":
+	elif args.get("auto", "") == "city":
 		for c in g.s.cities:
 			if c.owner == 0:
 				g.player(0).gold = 999
 				g.player(0).prod = 999
 				_on_tile(c.c, c.r)
 		await get_tree().create_timer(1.0).timeout
-	elif args.auto == "late":
+	elif args.get("auto", "") == "late":
 		g.player(0).gold = 5000
 		g.player(0).prod = 5000
 		g.player(0).sci = 5000
@@ -195,7 +199,7 @@ func _process(dt: float) -> void:
 			_hello_acc += dt
 			if _hello_acc > 2.0:
 				_hello_acc = 0.0
-				Net.send({"k": "hello", "name": _my_name(), "folk": folk})
+				_send({"k": "hello", "name": _my_name(), "folk": folk})
 		return
 	if mode == "solo" and g and g.s.phase == "world" and int(g.s.current) == 1:
 		_ai_timer += dt
@@ -209,12 +213,12 @@ func _process(dt: float) -> void:
 		_snap_acc += dt
 		if _snap_acc > 0.1:
 			_snap_acc = 0.0
-			Net.send({"k": "snap", "sn": battle.make_snapshot()})
+			_send({"k": "snap", "sn": battle.make_snapshot()})
 	if mode == "guest" and not _got_state:
 		_hello_acc += dt
 		if _hello_acc > 2.0:
 			_hello_acc = 0.0
-			Net.send({"k": "hello", "name": _my_name(), "folk": folk})
+			_send({"k": "hello", "name": _my_name(), "folk": folk})
 
 
 func _my_name() -> String:
@@ -259,7 +263,7 @@ func _on_joined() -> void:
 	if mode == "host" and status_label:
 		status_label.text = _pending_host_text
 	if mode == "guest":
-		Net.send({"k": "hello", "name": _my_name(), "folk": folk})
+		_send({"k": "hello", "name": _my_name(), "folk": folk})
 
 
 func _on_net(m: Dictionary) -> void:
@@ -292,7 +296,7 @@ func _on_net(m: Dictionary) -> void:
 			if mode == "host" and g:
 				var err := g.apply(1, m.a)
 				if err != "":
-					Net.send({"k": "err", "msg": err})
+					_send({"k": "err", "msg": err})
 				_after_change()
 		"err":
 			if mode == "guest" and hud:
@@ -305,11 +309,19 @@ func _on_net(m: Dictionary) -> void:
 				battle.apply_command(1, m.c)
 
 
+func _send(m: Dictionary) -> void:
+	if test_peer:
+		# zoals het echte netwerk: alles door JSON
+		test_peer.call_deferred("_on_net", GameState.ints(JSON.parse_string(JSON.stringify(m))))
+	else:
+		Net.send(m)
+
+
 func _broadcast_state() -> void:
 	if mode != "host":
 		return
 	seq += 1
-	Net.send({"k": "state", "seq": seq, "s": g.s})
+	_send({"k": "state", "seq": seq, "s": g.s})
 
 
 # ------------------------------------------------------------------ wereld
@@ -345,7 +357,7 @@ func _enter_world() -> void:
 
 func do_action(a: Dictionary) -> void:
 	if mode == "guest":
-		Net.send({"k": "act", "a": a})
+		_send({"k": "act", "a": a})
 		return
 	var err := g.apply(me, a)
 	if err != "":
@@ -457,7 +469,7 @@ func _enter_battle() -> void:
 	if mode == "solo":
 		ai = 1 - my_side
 	battle.setup(b, my_side, authority, [g.player(int(b.att_owner)).name, g.player(int(b.def_owner)).name], ai)
-	battle.send_command.connect(func(c): Net.send({"k": "bcmd", "c": c}))
+	battle.send_command.connect(func(c): _send({"k": "bcmd", "c": c}))
 	battle.battle_over.connect(_on_battle_over)
 
 

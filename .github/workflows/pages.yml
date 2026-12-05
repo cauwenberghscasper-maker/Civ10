@@ -46,11 +46,12 @@ jobs:
           mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
           cp ~/godot-cache/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
 
-      - name: Spelregels testen (AI tegen AI)
+      - name: Testen (AI tegen AI, en host tegen gast)
         working-directory: game
         run: |
           godot --headless --import || true
           godot --headless -s tests/sim_test.gd
+          godot --headless -s tests/net_test.gd
 
       - name: Webversie exporteren
         working-directory: game

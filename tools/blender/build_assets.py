@@ -556,11 +556,11 @@ def cannonball():
     return ob
 
 
-def battlefield(kind, sx=36.0, sy=26.0):
+def battlefield(kind, sx=64.0, sy=50.0):
     """Groot slagveld-terrein (vertex-kleuren) met lichte heuvels en randen."""
     random.seed(hash(kind) % 999)
     bm = bmesh.new()
-    bmesh.ops.create_grid(bm, x_segments=72, y_segments=52, size=0.5)
+    bmesh.ops.create_grid(bm, x_segments=96, y_segments=76, size=0.5)
     pal = {
         "grass": ("#5f8a3c", "#547d35", "#6a9443"),
         "forest": ("#4b7a36", "#426d30", "#55843c"),
@@ -574,7 +574,7 @@ def battlefield(kind, sx=36.0, sy=26.0):
     for v in bm.verts:
         x, y = v.co.x * sx, v.co.y * sy
         edge = max(abs(v.co.x) * 2, abs(v.co.y) * 2)
-        rim = max(0.0, (edge - 0.78) / 0.22) ** 2 * 3.0
+        rim = max(0.0, (edge - 0.6) / 0.4) ** 2 * 6.0
         z = noise.noise(Vector((x * 0.08 + seed, y * 0.08, 0))) * amp + rim
         v.co = Vector((x, y, z))
     ob = obj_from_bm(bm, "battlefield_" + kind, material("terrain"))

@@ -16,7 +16,7 @@ var battle: Dictionary
 var names := ["", ""]
 var cam: Camera3D
 var cam_target := Vector3.ZERO
-var zoom := 25.0
+var zoom := 23.0
 var visuals := {}  # squad id -> Dictionary
 var selected: Array = []
 var deploy_left := DEPLOY_TIME
@@ -83,7 +83,7 @@ func _build_scene() -> void:
 	e.glow_intensity = 0.5
 	e.fog_enabled = true
 	e.fog_light_color = Color("e8d3ad")
-	e.fog_density = 0.006
+	e.fog_density = 0.002
 	e.adjustment_enabled = true
 	e.adjustment_saturation = 1.1
 	env.environment = e
