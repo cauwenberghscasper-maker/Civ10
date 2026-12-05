@@ -9,9 +9,11 @@
 | **Game-engine** | **Godot 4.6** (GDScript) | Gratis, licht, exporteert naar Android en iOS, en alles is tekstbestanden die Claude goed kan lezen en schrijven |
 | **3D-modellen** | **Blender** + gratis CC0-pakketten + **Hugging Face**-generatoren | Echte modellen met echte materialen in plaats van blokjes die in code worden opgebouwd |
 | **Placeholder-kunst** | **KayKit Medieval Hexagon Pack** (CC0) | Kant-en-klare hex-tegels, gebouwen en eenheden in één stijl, zodat het vanaf dag 1 mooi oogt |
-| **Multiplayer / backend** | **Nakama** (open source, Heroic Labs), later | Officiële Godot 4-client, server-autoritatieve matches, lobby en matchmaking ingebouwd |
+| **Multiplayer (nu)** | **Supabase Realtime**: een kamer per code van 4 letters | Gratis, geen eigen server nodig, werkt in de browser op iPhone en Android. De host-telefoon rekent alles uit |
+| **Multiplayer (later, 6 spelers)** | **Nakama** (open source, Heroic Labs) | Officiële Godot 4-client, server-autoritatieve matches, lobby en matchmaking ingebouwd |
 | **AI-hulp** | Claude Code + een **Godot MCP-server** + **Blender MCP** | Claude kan dan scènes openen, het spel draaien, fouten lezen en Blender aansturen |
-| **Versiebeheer** | GitHub, met **Git LFS** voor `.glb`, `.blend` en textures | Grote binaire bestanden horen niet gewoon in git |
+| **Versiebeheer** | GitHub. Modellen staan gewoon in git (samen ~10 MB) | Git LFS is uitgezet: zo kan GitHub Pages ze zonder extra stap bouwen |
+| **Online zetten** | **GitHub Actions + Pages** | Elke push test de regels (AI tegen AI, host tegen gast) en zet de webversie online |
 
 ## Harde regel: geen "code-modellen"
 
@@ -47,6 +49,13 @@ Een turn-based spel heeft geen supersnelle netwerkcode nodig, maar wel **eerlijk
 **Voor de eerste dag** heb je nog geen server nodig: 1v1 kan eerst als "hot seat" (beurt om beurt op één telefoon) of tegen een simpele AI. De spelregels schrijven we zo dat ze later één-op-één naar de server kunnen.
 
 Alternatief als je liever alles in TypeScript doet: **Colyseus** (versie 0.18). Ook prima, maar de Godot-ondersteuning is minder officieel.
+
+## Wat er nu echt gebruikt wordt
+
+- `tools/blender/build_assets.py` bouwt in Blender (via `pip install bpy`) alle hex-tegels, bergen, ertsen, steden (3 tijdperken), mijnen (3 niveaus), ruïnes, hoeves, het legervaandel, pijlen en de slagvelden.
+- `tools/blender/restyle_cc0.py` haalt de CC0-props van Kenney door Blender en geeft ze onze warme kleuren.
+- Personages en dieren: Quaternius (CC0), met hun eigen animaties (lopen, aanvallen, sterven).
+- Hugging Face (TRELLIS) werkt om 3D te genereren, maar mijn werkomgeving mag de bestanden van hf.space niet downloaden. Zodra je computer gekoppeld is, kan dat wel: dan vervangen we de eenheden een voor een door gegenereerde modellen.
 
 ## De asset-pipeline
 

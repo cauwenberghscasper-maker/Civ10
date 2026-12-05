@@ -1,7 +1,18 @@
 # Slagorde: game design document
 
 > Werktitel. "Slagorde" betekent de opstelling van een leger voor een veldslag, en dat is precies wat dit spel anders maakt.
-> Versie 0.1, december 2026.
+> Versie 0.2, december 2026. Bijgewerkt na de 20 vragen: veldslagen zijn nu **real-time**, er is **magie**, de wereldkaart is **recht van boven**, de veldslag **schuin van boven**, en het eerste doel is een **online 1v1 met een vriend** (iPhone tegen Android).
+
+## 0. Wat er nu speelbaar is (versie 0.2)
+
+- Wereldkaart van 22x14 hexen, recht van boven, met slepen en knijpen om te zoomen.
+- Twee volkeren (Valdren, Sereth), steden met 6 gebouwen van 3 niveaus, stadsniveaus met muren.
+- Mijnen, hoeves en houthakkerijen (3 niveaus), 4 zeldzame ertsen op vaste plekken.
+- Goud, productie, wetenschap en cultuur. Cultuur geeft beleidskaarten en grotere grenzen.
+- 5 tijdperken met elk 3 vondsten: Vuur, Brons, IJzer, Arcana (magie) en Stoom.
+- Real-time veldslag in 3D: blinde opstelfase van 30 seconden, daarna tik je groepen aan en stuur je ze. Formaties (lijn, blok, wig), houd stand, strijdkreet, flank- en rugaanvallen, speermuur tegen ruiters, moreel en vluchten.
+- Overwinning door verovering, cultuur (1500), het Monument der Eeuwen of de hoogste score na 120 beurten.
+- Solo tegen de computer, of online met een kamercode van 4 letters.
 
 ## 1. Visie in één zin
 
@@ -126,11 +137,11 @@ Beide spelers stellen **tegelijk en blind** op (je ziet de opstelling van de and
 - Snelknoppen: "Vorige opstelling" en drie zelf opgeslagen sjablonen, zodat het tempo hoog blijft.
 - Verrekijker-tech: je ziet de vijandelijke opstelling 10 seconden voor de jouwe vastligt.
 
-### 7.4 Het gevecht
+### 7.4 Het gevecht (gewijzigd: real-time)
 
-Na de opstelling speelt het gevecht zich **automatisch af in rondes** (maximaal 6), zichtbaar als korte animatie (20 tot 40 seconden). Tussen ronde 3 en 4 krijgt elke speler één **tactisch moment**: één bevel wijzigen of een reserve-eenheid inzetten.
+Na de opstelling vecht je **real-time** (maximaal 3 minuten 20). Je ziet je soldaten van dichtbij vechten en stuurt ze zelf: tik een groep, tik dan een plek om te lopen of een vijand om aan te vallen. Knoppen: Alles, Lijn, Blok, Wig, Houd stand en Strijdkreet (+30% schade, om de 40 seconden).
 
-Waarom automatisch in rondes: dit houdt een potje binnen 3 tot 5 uur en werkt goed in multiplayer, terwijl de opstelling wel alles bepaalt.
+Waarom je met zwakkere troepen kunt winnen: flank (+50%) en rug (+100%), een stilstaande speermuur breekt een ruiterlading, blok-formatie houdt flanken tegen, boogschutters op heuvels schieten verder, en een groep onder 20% slaat op de vlucht. In de automatische test wint een goed bestuurd leger 19 van de 20 keer van een even sterk leger dat de computer stuurt.
 
 ### 7.5 Steen-papier-schaar met diepte
 

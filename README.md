@@ -19,6 +19,21 @@ Een origineel turn-based 4X-strategiespel voor mobiel. Je bouwt een rijk op over
 2. **Geen code-modellen.** Elk zichtbaar 3D-object is een echt modelbestand (Blender, Hugging Face of een gratis CC0-pakket), nooit opgebouwd uit blokjes in code of opgeslagen als JavaScript-object.
 3. **Bronnen bijhouden.** Elk extern asset krijgt een regel in `assets/CREDITS.md`.
 
+## Spelen
+
+**Online:** https://cauwenberghscasper-maker.github.io/Civ10/ (op je telefoon liggend; "Zet op beginscherm" werkt ook).
+
+Online met een vriend: de een kiest *Online: nieuwe kamer maken* en deelt de code van 4 letters, de ander vult die in bij *Meedoen met code*.
+
 ## Status
 
-Ontwerpfase. Nog geen code.
+Versie 0.2: speelbaar, solo en online 1v1. Zie [docs/game-design.md](docs/game-design.md) voor wat erin zit.
+
+## Ontwikkelen
+
+```
+cd game
+godot --headless -s tests/sim_test.gd   # 3 volledige AI-potjes + veldslag-balans
+godot --headless -s tests/net_test.gd   # host en gast via JSON, met een veldslag
+python ../tools/blender/build_assets.py # eigen modellen opnieuw bouwen (pip install bpy)
+```
