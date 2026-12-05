@@ -9,7 +9,7 @@ handgeschilderd per vlak) en als glTF geexporteerd naar game/assets/models/.
 De game zelf bouwt geen geometrie: die laadt alleen deze bestanden.
 """
 import bpy, bmesh, math, os, random
-from mathutils import Vector, noise, Color
+from mathutils import Vector, noise, Color, Matrix
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "game", "assets", "models")
@@ -178,21 +178,22 @@ def rock(size, loc, seed, squash=0.7, detail=2):
 # ---------------------------------------------------------------- hex tiles
 TERRAIN = {
     # naam: (hoogte, topkleur, zijkleur, ruis-hoogte)
-    "grass":    (0.28, "#7fb24a", "#6b4a2e", 0.03),
-    "plains":   (0.28, "#c9b45a", "#6b4a2e", 0.02),
-    "forest":   (0.30, "#4f8a3a", "#5a3e26", 0.04),
-    "hills":    (0.42, "#8ea54e", "#6b4a2e", 0.18),
-    "mountain": (0.50, "#8a8378", "#5e574d", 0.10),
-    "desert":   (0.26, "#e2c27f", "#a9814d", 0.04),
-    "water":    (0.10, "#3f8fb0", "#2b5a6e", 0.0),
-    "snow":     (0.32, "#e8eef0", "#8b93a0", 0.05),
+    "grass":    (0.28, "#6f9a45", "#6b4a2e", 0.03),
+    "plains":   (0.28, "#b9a456", "#6b4a2e", 0.02),
+    "forest":   (0.30, "#46773a", "#5a3e26", 0.04),
+    "hills":    (0.42, "#7f9248", "#6b4a2e", 0.18),
+    "mountain": (0.50, "#7d776c", "#5e574d", 0.10),
+    "desert":   (0.26, "#d2b277", "#a9814d", 0.04),
+    "water":    (0.10, "#2f7590", "#25505f", 0.0),
+    "snow":     (0.32, "#dfe6ea", "#8b93a0", 0.05),
 }
 
 
 def hex_tile(name, h, top, side, amp):
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=R * 0.995, radius2=R * 0.995, depth=h)
-    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.radians(30), 3, "Z"))
+    # create_cone geeft in bpy 5 al een "punt naar boven"-zeshoek (hoek op de y-as, in glTF langs z)
+    bmesh.ops.rotate(bm, verts=bm.verts[:], cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(0), 3, "Z"))
     for v in bm.verts:
         v.co.z += h / 2
     topf = [f for f in bm.faces if f.normal.z > 0.9][0]
@@ -255,7 +256,7 @@ def mountain_peaks(snowy=True):
             z = c.z
             if snowy and z > top * 0.62:
                 return hexcol("#f2f5f7")
-            cc = hexcol("#7d766c")
+            cc = hexcol("#9c9486")
             cc.v *= 0.8 + 0.4 * (z / top) + 0.15 * noise.noise(c * 6)
             return cc
 
@@ -517,6 +518,24 @@ def farm():
     return ob
 
 
+def army_token():
+    """Houten speelstuk met vaandel: maakt legers leesbaar van bovenaf."""
+    disk = cyl(0.3, 0.06, (0, 0, 0), seg=16, name="disk")
+    paint(disk, lambda c, n, i: jitter(hexcol("#6b4a2e") if n.z < 0.5 else hexcol("#8a6440"), 0.06))
+    rim = cyl(0.31, 0.03, (0, 0, 0.0), seg=16, name="rim")
+    paint(rim, lambda c, n, i: hexcol("#c9a25a"))
+    pole = cyl(0.018, 0.9, (-0.22, 0.0, 0.05), seg=6, name="pole")
+    paint(pole, lambda c, n, i: hexcol("#4a3424"))
+    flag = box(0.34, 0.02, 0.22, (-0.05, 0.0, 0.66), name="flag", bev=0.004)
+    flag.data.materials[0] = material("team", rough=0.7)
+    paint(flag, lambda c, n, i: Color((1, 1, 1)))
+    tip = cyl(0.03, 0.06, (-0.22, 0.0, 0.95), seg=6, r2=0.0, name="tip")
+    paint(tip, lambda c, n, i: hexcol("#e3c26a"))
+    ob = join([disk, rim, pole, flag, tip], "army_token")
+    shade_flat(ob)
+    return ob
+
+
 def arrow():
     shaft = cyl(0.008, 0.5, (0, 0, 0), seg=5, name="shaft")
     paint(shaft, lambda c, n, i: hexcol("#a07a4a"))
@@ -543,12 +562,12 @@ def battlefield(kind, sx=36.0, sy=26.0):
     bm = bmesh.new()
     bmesh.ops.create_grid(bm, x_segments=72, y_segments=52, size=0.5)
     pal = {
-        "grass": ("#7fb24a", "#6a9a3c", "#8fbf55"),
-        "forest": ("#5d9440", "#4c7f35", "#6aa148"),
-        "hills": ("#8ea54e", "#7c9444", "#a2b45c"),
-        "desert": ("#e2c27f", "#d4b06a", "#eccf91"),
-        "snow": ("#e8eef0", "#d5dde2", "#f4f7f8"),
-        "plains": ("#c9b45a", "#b8a24c", "#d8c56a"),
+        "grass": ("#5f8a3c", "#547d35", "#6a9443"),
+        "forest": ("#4b7a36", "#426d30", "#55843c"),
+        "hills": ("#738a40", "#687d3a", "#7f9548"),
+        "desert": ("#c9a96c", "#bd9c60", "#d3b477"),
+        "snow": ("#d9e0e4", "#c9d1d6", "#e4e9ec"),
+        "plains": ("#a8944c", "#9c8845", "#b39f55"),
     }[kind]
     seed = random.random() * 30
     amp = 1.6 if kind == "hills" else 0.5
@@ -594,6 +613,7 @@ def run():
         reset(); export([mine(l)], "buildings/mine_%d.glb" % l)
     reset(); export([ruins()], "buildings/ruins.glb")
     reset(); export([farm()], "buildings/farm.glb")
+    reset(); export([army_token()], "props/army_token.glb")
     reset(); export([arrow()], "battle/arrow.glb")
     reset(); export([cannonball()], "battle/cannonball.glb")
     for k in ("grass", "forest", "hills", "desert", "snow", "plains"):
